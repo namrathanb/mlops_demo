@@ -1,0 +1,34 @@
+import mlflow
+import mlflow.sklearn
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+ 
+# Set up MLflow experiment
+mlflow.set_experiment("iris_classification")
+ 
+iris=load_iris()
+#print(iris)
+#print(iris.data)
+#print(iris.target)
+X_train, X_test, Y_train, Y_test= train_test_split(
+    iris.data,
+    iris.target,
+    test_size=0.2,
+    random_state=40
+)
+print("X_train:",X_train)
+print("X_test", X_test)
+print("Y_train:", Y_train)
+print("Y_test:",Y_test)
+
+with mlflow.start_run():
+    model=LogisticRegression(max_iter=200)
+    model.fit(X_train,Y_train)
+    preds=model.predict(X_test)
+    acc=accuracy_score(Y_test,preds)
+    mlflow.log_param("model_type", "logistic_regression")
+    mlflow.log_metric("accuracy", acc)
+    mlflow.sklearn.log_model(model,"model")
+    print(f"Run logged to Mlflow. Accuracy:{acc:.3f}")
